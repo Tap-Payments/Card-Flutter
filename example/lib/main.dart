@@ -106,11 +106,11 @@ class _CardViewScreenState extends State<CardViewScreen> {
                 "supportedFundSource": ["CREDIT", "DEBIT"],
                 "supportedPaymentAuthentications": ["3DS"]
               },
-              "operator": {"publicKey": "pk_test_*****************"},
+              "operator": {"publicKey": "REPLACE_WITH_YOUR_KEY"},
               "fieldVisibility": {
                 "card": {"cvv": true, "cardHolder": true}
               },
-              "merchant": {"id": "*******"},
+              "merchant": {"id": "1124340"},
               "invoice": {"id": "inv"},
               "transaction": {
                 "paymentAgreement": {
