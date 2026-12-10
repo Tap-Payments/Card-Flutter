@@ -18,7 +18,14 @@ Before diving into the development process, it's essential to establish the prer
 
 # Step 1: Requirements[](https://developers.tap.company/docs/card-sdk-flutter#step-1-requirements)
 
-- We support from iOS 13.0+
+| | Version |
+|---|---|
+| Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, **1.0.10** with CocoaPods |
+| Minimum iOS | 15.0 |
+| Flutter | 3.3.0 or later with CocoaPods. Swift Package Manager needs Flutter 3.24 or later with it turned on; it is on by default from 3.44. |
+| Xcode | 15 or later |
+| Tested with | Flutter 3.47.4 with Swift Package Manager and with CocoaPods, Xcode 27.1, iOS 27.0 simulator |
+
 - Dart 3.0.0+
 - Java version 11
 - A minimum  [Android SDK/API level](https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels) of 24
