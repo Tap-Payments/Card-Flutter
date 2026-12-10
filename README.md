@@ -20,7 +20,7 @@ Before diving into the development process, it's essential to establish the prer
 
 | | Version |
 |---|---|
-| Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, **1.0.10** with CocoaPods |
+| Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
 | Minimum iOS | 15.0 |
 | Flutter | 3.3.0 or later with CocoaPods. Swift Package Manager needs Flutter 3.24 or later with it turned on; it is on by default from 3.44. |
 | Xcode | 15 or later |
@@ -70,9 +70,18 @@ Card-iOS SDK through whichever one your app uses. Flutter picks it for you:
 
   Your app's `ios/Podfile` needs `platform :ios, '15.0'` or higher.
 
-  CocoaPods installs Card-iOS 1.0.10, because CocoaPods trunk became read-only in December 2026
-  and accepts no newer versions. Swift Package Manager gets Card-iOS 1.0.11, which also ships the
-  font licences described below.
+  CocoaPods trunk became read-only in December 2026, so new Card-iOS versions are published to
+  Tap's own spec repo, [Tap-Payments/PodSpecs](https://github.com/Tap-Payments/PodSpecs). Add it at
+  the top of `ios/Podfile` together with trunk (naming any source turns off the default one):
+
+  ```ruby
+  source 'https://github.com/Tap-Payments/PodSpecs.git'
+  source 'https://cdn.cocoapods.org/'
+  ```
+
+  Then run `pod install --repo-update` in `ios`. With these lines CocoaPods installs Card-iOS
+  1.0.11, which also ships the font licences described below and installs beside
+  `checkout_flutter`. Without them it installs 1.0.10, the last version on trunk.
 
 Two example apps show each setup: [`example`](example) uses CocoaPods and
 [`example_spm`](example_spm) uses Swift Package Manager.
