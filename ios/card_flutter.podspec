@@ -16,9 +16,11 @@ A new Flutter project.
   # The same sources are used by Swift Package Manager (card_flutter/Package.swift).
   s.source_files = 'card_flutter/Sources/card_flutter/**/*'
   s.dependency 'Flutter'
-  # CocoaPods trunk became read-only in December 2026, so 1.0.10 is the last Card-iOS pod.
-  # Swift Package Manager builds use card_flutter/Package.swift, which takes Card-iOS 1.0.11.
-  s.dependency 'Card-iOS', '1.0.10'
+  # CocoaPods trunk became read-only in December 2026 and stops at Card-iOS 1.0.10. 1.0.11 is
+  # published to Tap's spec repo (https://github.com/Tap-Payments/PodSpecs): apps whose Podfile lists
+  # that source get 1.0.11, the others keep 1.0.10. Swift Package Manager builds use
+  # card_flutter/Package.swift, which takes Card-iOS 1.0.11.
+  s.dependency 'Card-iOS', '>= 1.0.10', '<= 1.0.11'
   s.platform = :ios, '15.0'
 
   # Flutter.framework does not contain a i386 slice.

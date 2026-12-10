@@ -11,8 +11,9 @@
   the Lato and Tajawal licences (SIL OFL 1.1) now ship in the app together with the fonts. Card-iOS
   1.0.11 also requires iOS 15 throughout, which fixes Xcode's "Target Integrity" error when
   archiving.
-* CocoaPods: stays on Card-iOS 1.0.10, the last version on CocoaPods trunk, which became read-only
-  in December 2026. Use Swift Package Manager to get the font licences.
+* CocoaPods: Card-iOS 1.0.11 when the app's `ios/Podfile` lists Tap's spec repo
+  (https://github.com/Tap-Payments/PodSpecs), otherwise 1.0.10, the last version on CocoaPods
+  trunk, which became read-only in December 2026. The font licences come with 1.0.11.
 * Add `THIRD_PARTY_NOTICES.md` with the licences of the fonts the native SDKs bundle, and a
   "Bundled fonts and licences" section in the README, including how to leave the fonts out on
   Android.
