@@ -1,6 +1,6 @@
 ## Unreleased
 
-* Requires Flutter 3.35.5 or later: under Xcode 27, older Flutter versions can't build an iOS app, with or without this plugin. With Swift Package Manager, use Flutter 3.47.4 or later (3.35.5 fails with it on).
+* Requires Flutter 3.35.5 or later, with CocoaPods or Swift Package Manager. With Xcode 27, Flutter before 3.44 needs `ARCHS[sdk=iphonesimulator*] = arm64` in `ios/Flutter/Debug.xcconfig` and `Release.xcconfig` for simulator builds (a Flutter bug that also hits apps without plugins); see the README.
 * Update Card-Android 1.0.17 → 1.0.18:
   * Android: the CVV field is no longer drawn squished once the card number and expiry are filled.
     The card form now uses hardware rendering.
