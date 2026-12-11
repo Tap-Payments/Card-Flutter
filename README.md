@@ -39,7 +39,7 @@ In the  `pubspec.yaml` of your flutter project, add the following dependency:
 
 dependencies:
 
-```card_flutter: 1.0.24```
+```card_flutter: 1.0.25```
 
 In your library add the following import:
 
