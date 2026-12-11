@@ -48,6 +48,8 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
      */
     private boolean bufferingEvents = false;
     private final List<HashMap<String, Object>> bufferedEvents = new ArrayList<>();
+    /** The widget's disableCopyAndCut: on unless the app turns it off. */
+    private volatile boolean disableCopyAndCut = true;
 
 
     public TapCardSDKDelegate(Activity _activity) {
@@ -65,6 +67,7 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
         try {
 
             initializeFirebase(activity1.getApplicationContext());
+            disableCopyAndCut = readDisableCopyAndCut(params);
             HashMap<String, Object> tapCardConfigurations = (HashMap<String, Object>) params.get("configuration");
             String cardNumber = (String) params.get("cardNumber");
             String cardExpiry = (String) params.get("cardExpiry");
@@ -110,6 +113,7 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
         this.activity = activity1;
         try {
             initializeFirebase(activity1.getApplicationContext());
+            disableCopyAndCut = readDisableCopyAndCut(params);
             HashMap<String, Object> tapCardConfigurations = (HashMap<String, Object>) params.get("configuration");
             if (tapCardConfigurations == null) {
                 callback.error("invalid_arguments", "preload needs a configuration", null);
@@ -138,6 +142,21 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
         CardHost.cancelPreload();
         bufferingEvents = false;
         bufferedEvents.clear();
+    }
+
+    private static boolean readDisableCopyAndCut(Map<String, Object> params) {
+        Object value = params.get("disableCopyAndCut");
+        return !(value instanceof Boolean) || (Boolean) value;
+    }
+
+    /**
+     * Blocks copy and cut in the card fields when the widget asks for it. Called on every event
+     * the form sends, from load onwards: a field gets focus before any of its text can be
+     * selected, so the fields are covered before the payer can copy from them.
+     */
+    private void guardCopyCut() {
+        if (!disableCopyAndCut) return;
+        handler.post(CardHost::guardCopyCut);
     }
 
     /** Sends an event to the widget, or keeps it while a preloaded form is not shown yet. */
@@ -284,6 +303,7 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onBindIdentification(@NonNull String s) {
+        guardCopyCut();
         sendEvent("onBinIdentification", s);
     }
 
@@ -294,16 +314,19 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onCardFocus() {
+        guardCopyCut();
         sendEvent("onFocus", "On Focus Callback Is Executed");
     }
 
     @Override
     public void onHeightChange(@NonNull String s) {
+        guardCopyCut();
         sendEvent("onHeightChange", s);
     }
 
     @Override
     public void onCardReady() {
+        guardCopyCut();
         sendEvent("onReady", "On Ready Callback Is Executed");
     }
 
@@ -314,16 +337,19 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onChangeSaveCard(boolean b) {
+        guardCopyCut();
         sendEvent("onChangeSaveCard", b);
     }
 
     @Override
     public void onValidInput(@NonNull String s) {
+        guardCopyCut();
         // Not forwarded: onInValidInput reports the same state.
     }
 
     @Override
     public void onInValidInput(boolean b) {
+        guardCopyCut();
         sendEvent("onValidInput", !b);
     }
 }

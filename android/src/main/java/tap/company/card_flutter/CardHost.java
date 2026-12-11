@@ -37,7 +37,7 @@ final class CardHost {
     /** A form loaded by preload and not shown yet. */
     @Nullable
     private static TapCardKit preloadedKit;
-    /** The preload arguments: configuration, cardNumber and cardExpiry. */
+    /** The preload arguments: configuration, cardNumber, cardExpiry and disableCopyAndCut. */
     @Nullable
     private static Map<String, Object> preloadedArgs;
     /** A preload asked for while a card was on screen, started once that card is gone. */
@@ -112,7 +112,8 @@ final class CardHost {
         boolean matches = kit != null && preloadedArgs != null
                 && Objects.equals(preloadedArgs.get("configuration"), args.get("configuration"))
                 && Objects.equals(preloadedArgs.get("cardNumber"), args.get("cardNumber"))
-                && Objects.equals(preloadedArgs.get("cardExpiry"), args.get("cardExpiry"));
+                && Objects.equals(preloadedArgs.get("cardExpiry"), args.get("cardExpiry"))
+                && Objects.equals(preloadedArgs.get("disableCopyAndCut"), args.get("disableCopyAndCut"));
         if (!matches) {
             cancelPreload();
             return null;
@@ -120,6 +121,12 @@ final class CardHost {
         preloadedKit = null;
         preloadedArgs = null;
         return kit;
+    }
+
+    /** Blocks copy and cut in the shown form and in a preloaded one. */
+    static void guardCopyCut() {
+        CopyCutGuard.apply(webViewOf(shownKit));
+        CopyCutGuard.apply(webViewOf(preloadedKit));
     }
 
     static boolean hasPreload() {

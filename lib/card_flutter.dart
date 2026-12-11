@@ -12,7 +12,7 @@ import 'package:flutter/services.dart';
 /// and its script). Call [preload] on an earlier screen, for example the screen
 /// where the payer picks the amount, with the same values you will pass to
 /// [TapCardViewWidget]. When the widget is then built with an equal
-/// `sdkConfiguration`, `cardNumber` and `cardExpiry`, it
+/// `sdkConfiguration`, `cardNumber`, `cardExpiry` and `disableCopyAndCut`, it
 /// shows the preloaded form instead of starting a new load, and `onReady` fires
 /// as soon as the form is ready, right away if it already is.
 ///
@@ -28,15 +28,19 @@ class TapCardSDK {
   static const MethodChannel _channel = MethodChannel('card_flutter');
 
   /// Starts loading the card form for [sdkConfiguration] in the background.
+  ///
+  /// Pass the same [disableCopyAndCut] as the [TapCardViewWidget] that shows the form.
   static Future<void> preload({
     required Map<String, dynamic> sdkConfiguration,
     String? cardNumber,
     String? cardExpiry,
+    bool disableCopyAndCut = true,
   }) {
     return _channel.invokeMethod<void>('preload', {
       "configuration": sdkConfiguration,
       "cardNumber": cardNumber ?? "",
       "cardExpiry": cardExpiry ?? "",
+      "disableCopyAndCut": disableCopyAndCut,
     });
   }
 
@@ -59,6 +63,11 @@ class TapCardViewWidget extends StatefulWidget {
   final String? cardNumber, cardExpiry;
   final bool showLoading;
 
+  /// Stops the payer from copying or cutting text out of the card fields (card number,
+  /// expiry, CVV, card holder name). Pasting still works. On by default. Android only for
+  /// now; iOS ignores it.
+  final bool disableCopyAndCut;
+
   const TapCardViewWidget({
     super.key,
     this.onReady,
@@ -74,6 +83,7 @@ class TapCardViewWidget extends StatefulWidget {
     required this.generateToken,
     required this.sdkConfiguration,
     this.showLoading = false,
+    this.disableCopyAndCut = true,
   });
 
   @override
@@ -145,6 +155,7 @@ class _TapCardViewWidgetState extends State<TapCardViewWidget>
           "configuration": widget.sdkConfiguration,
           "cardNumber": widget.cardNumber ?? "",
           "cardExpiry": widget.cardExpiry ?? "",
+          "disableCopyAndCut": widget.disableCopyAndCut,
         },
       );
       handleCallbacks(result);
@@ -162,6 +173,7 @@ class _TapCardViewWidgetState extends State<TapCardViewWidget>
           "configuration": widget.sdkConfiguration,
           "cardNumber": widget.cardNumber ?? "",
           "cardExpiry": widget.cardExpiry ?? "",
+          "disableCopyAndCut": widget.disableCopyAndCut,
         },
       );
 
@@ -180,6 +192,7 @@ class _TapCardViewWidgetState extends State<TapCardViewWidget>
           "configuration": widget.sdkConfiguration,
           "cardNumber": widget.cardNumber ?? "",
           "cardExpiry": widget.cardExpiry ?? "",
+          "disableCopyAndCut": widget.disableCopyAndCut,
         },
       );
 
@@ -369,6 +382,7 @@ class _TapCardViewWidgetState extends State<TapCardViewWidget>
           "configuration": widget.sdkConfiguration,
           "cardNumber": widget.cardNumber ?? "",
           "cardExpiry": widget.cardExpiry ?? "",
+          "disableCopyAndCut": widget.disableCopyAndCut,
         },
         layoutDirection: TextDirection.ltr,
         creationParamsCodec: const StandardMessageCodec(),

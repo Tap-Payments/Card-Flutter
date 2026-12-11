@@ -1,5 +1,9 @@
-## Unreleased
+## 1.0.25 11-12-2026
 
+* Android: the payer can no longer copy or cut text out of the card fields (card number, expiry,
+  CVV, card holder name); pasting still works. On by default: set `disableCopyAndCut: false` on
+  `TapCardViewWidget`, and on `TapCardSDK.preload` if you preload, to allow it. iOS ignores the
+  setting for now.
 * Update Card-Android 1.0.17 → 1.0.18:
   * Android: the CVV field is no longer drawn squished once the card number and expiry are filled.
     The card form now uses hardware rendering.
@@ -7,9 +11,8 @@
   * Ships the licences of the bundled Lato, Roboto and Tajawal fonts in the AAR, under
     `assets/fonts/licenses/`.
   * A missing font file no longer crashes the old NFC view: it falls back to the system font.
-* Update Card-iOS 1.0.10 → 1.0.11, which requires TapFontKit-iOS 0.0.13: the Lato and Tajawal
-  licences (SIL OFL 1.1) now ship in the app together with the fonts, with both CocoaPods and
-  Swift Package Manager.
+* iOS: no change, still Card-iOS 1.0.10. Card-iOS 1.0.11 comes in a later release, once it is
+  published to Tap's spec repo.
 * Add `THIRD_PARTY_NOTICES.md` with the licences of the fonts the native SDKs bundle, and a
   "Bundled fonts and licences" section in the README, including how to leave the fonts out on
   Android.
