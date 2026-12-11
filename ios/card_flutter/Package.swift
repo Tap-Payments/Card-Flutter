@@ -12,7 +12,7 @@ let package = Package(
         .library(name: "card-flutter", targets: ["card_flutter"])
     ],
     dependencies: [
-        // Newer than the Card-iOS pod in ../card_flutter.podspec, which is frozen at 1.0.10 because
+        // ../card_flutter.podspec takes the same version from Tap's spec repo, or 1.0.10 from trunk because
         // CocoaPods trunk became read-only in December 2026.
         .package(url: "https://github.com/Tap-Payments/Card-iOS.git", exact: "1.0.11")
     ],
