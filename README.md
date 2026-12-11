@@ -297,6 +297,22 @@ Following the above code samples, once the TapCardViewWidget now has a valid inp
 
 To show the card form instantly when your payment screen opens, preload it from an earlier screen. See [Step 6: Preload the card form (optional)](#step-6-preload-the-card-form-optional).
 
+### Copy and cut in the card fields
+
+On Android, the payer can't copy or cut text out of the card fields (card number, expiry, CVV,
+card holder name). Pasting still works. This is on by default from 1.0.25. To allow copying:
+
+```dart
+TapCardViewWidget(
+  sdkConfiguration: parameters,
+  generateToken: generateToken,
+  disableCopyAndCut: false,
+)
+```
+
+If you preload the form, pass the same value to `TapCardSDK.preload`. iOS ignores this setting for
+now.
+
 ## Advanced Integration
 
 [](https://developers.tap.company/docs/card-sdk-flutter#advanced-integration)

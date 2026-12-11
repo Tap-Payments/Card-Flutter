@@ -1,5 +1,9 @@
 ## 1.0.25 11-12-2026
 
+* Android: the payer can no longer copy or cut text out of the card fields (card number, expiry,
+  CVV, card holder name); pasting still works. On by default: set `disableCopyAndCut: false` on
+  `TapCardViewWidget`, and on `TapCardSDK.preload` if you preload, to allow it. iOS ignores the
+  setting for now.
 * Update Card-Android 1.0.17 → 1.0.18:
   * Android: the CVV field is no longer drawn squished once the card number and expiry are filled.
     The card form now uses hardware rendering.
