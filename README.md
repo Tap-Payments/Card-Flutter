@@ -22,9 +22,9 @@ Before diving into the development process, it's essential to establish the prer
 |---|---|
 | Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
 | Minimum iOS | 15.0 |
-| Flutter | 3.35.5 or later with CocoaPods; 3.47.4 or later with Swift Package Manager (tested). Under Xcode 27, Flutter 3.32.5 can't build any iOS app, and 3.35.5 can't with Swift Package Manager on, with or without plugins. Swift Package Manager is on by default from 3.44. |
+| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344). Swift Package Manager is on by default from 3.44. |
 | Xcode | 15 or later |
-| Tested with | Flutter 3.47.4 with Swift Package Manager and with CocoaPods, Xcode 27.1, iOS 27.0 simulator |
+| Tested with | Flutter 3.35.5, 3.38.10, 3.41.9, 3.44.9, 3.47.4 and 3.50.3, each with Swift Package Manager and with CocoaPods, on Xcode 27.1 (simulator builds); run on the iOS 27.0 simulator with Flutter 3.47.4 |
 
 - Dart 3.9.2+ (comes with Flutter 3.35.5)
 - Java version 11
@@ -85,6 +85,26 @@ Card-iOS SDK through whichever one your app uses. Flutter picks it for you:
 
 Two example apps show each setup: [`example`](example) uses CocoaPods and
 [`example_spm`](example_spm) uses Swift Package Manager.
+
+### Xcode 27 with Flutter before 3.44
+
+With Xcode 27, Flutter before 3.44 (tested: 3.35.5, 3.38.10 and 3.41.9) stops simulator builds in
+its own `debug_unpack_ios` step, even in an app without plugins:
+
+```
+Binary .../Flutter.framework/Flutter does not contain architectures "arm64 x86_64".
+```
+
+Build the simulator for arm64 only. Add this line to both `ios/Flutter/Debug.xcconfig` and
+`ios/Flutter/Release.xcconfig`:
+
+```
+ARCHS[sdk=iphonesimulator*] = arm64
+```
+
+It changes simulator builds only. `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` is not enough with
+Swift Package Manager, where Flutter runs this step before Xcode applies it. Flutter 3.44 and later
+don't need the line.
 
 ### Bundled fonts and licences
 

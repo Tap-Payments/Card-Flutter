@@ -1,6 +1,6 @@
 ## Unreleased
 
-* Requires Flutter 3.35.5 or later: under Xcode 27, older Flutter versions can't build an iOS app, with or without this plugin. With Swift Package Manager, use Flutter 3.47.4 or later (3.35.5 fails with it on).
+* Requires Flutter 3.35.5 or later, with CocoaPods or Swift Package Manager. With Xcode 27, Flutter before 3.44 needs `ARCHS[sdk=iphonesimulator*] = arm64` in `ios/Flutter/Debug.xcconfig` and `Release.xcconfig` for simulator builds (a Flutter bug that also hits apps without plugins); see the README.
 * Swift Package Manager: update Card-iOS 1.0.10 → 1.0.11, which requires TapFontKit-iOS 0.0.13:
   the Lato and Tajawal licences (SIL OFL 1.1) now ship in the app together with the fonts. Card-iOS
   1.0.11 also requires iOS 15 throughout, which fixes Xcode's "Target Integrity" error when
