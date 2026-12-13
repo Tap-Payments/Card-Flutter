@@ -1,20 +1,37 @@
 ## 1.0.26 13-12-2026
 
-* Update Card-Android 1.0.18 → 1.0.19, which fixes Card-Android's findings from Tap's 2026
-  security review:
-  * A TLS certificate error on the card page or the 3DS page now always cancels the load and calls
-    `onError`; there is no "Continue" dialog any more. Behind a proxy that intercepts TLS, the card
-    form now fails instead of asking.
-  * Card prefill, the device IP and the 3DS return URL reach the card page as JSON values, not as
-    script source.
-  * The CDN configuration can only point the card page at an https `tap.company` address, and the
-    encryption keys always come from the SDK.
-  * Card data, the card configuration, request URLs and the card page's console messages are no
-    longer written to logcat, and the scanner no longer shows the card number in a toast.
-  * Malformed 3DS data or a non-https 3DS address ends in `onError` instead of a crash.
-  * The card view stays on `tap.company` pages, and file and content access are off in its web
-    views.
-* iOS: no change, still Card-iOS 1.0.10.
+* Requires Flutter 3.35.5 or later, with CocoaPods or Swift Package Manager. With Xcode 27, Flutter before 3.44 needs `ARCHS[sdk=iphonesimulator*] = arm64` in `ios/Flutter/Debug.xcconfig` and `Release.xcconfig` for simulator builds (a Flutter bug that also hits apps without plugins); see the README.
+* Android: update Card-Android 1.0.18 → 1.0.20.
+  * Card-Android 1.0.19 fixes Card-Android's findings from Tap's 2026 security review. A TLS
+    certificate error on the card page or the 3DS page now always cancels the load and calls
+    `onError`, with no "Continue" dialog; behind a proxy that intercepts TLS, the card form now
+    fails instead of asking. Card prefill, the device IP and the 3DS return URL reach the card page
+    as JSON values, not as script source. The CDN configuration can only point the card page at an
+    https `tap.company` address, and the encryption keys always come from the SDK. Card data, the
+    card configuration, request URLs and the card page's console messages are no longer written to
+    logcat. Malformed 3DS data or a non-https 3DS address ends in `onError` instead of a crash. The
+    card view stays on `tap.company` pages, and file and content access are off in its web views.
+  * Card-Android 1.0.20 blocks copy and cut in the card fields itself, from the start of every
+    page where the WebView supports it. The plugin passes `disableCopyAndCut` to it, so
+    `disableCopyAndCut: false` still allows copying.
+  * Card-Android 1.0.20 lists all its dependencies when it is published, so apps get Glide (used
+    by the NFC view) and androidx.webkit. A release build with R8 no longer stops with
+    "Missing class com.bumptech.glide.Glide".
+* iOS: update Card-iOS 1.0.10 → 1.0.11.
+  * Swift Package Manager takes Card-iOS 1.0.11. CocoaPods takes it when the app's `ios/Podfile`
+    lists Tap's spec repo (https://github.com/Tap-Payments/PodSpecs); otherwise it stays on 1.0.10,
+    the last version on CocoaPods trunk, which became read-only in December 2026.
+  * Card-iOS 1.0.11 fixes Card-iOS's findings from Tap's 2026 security review: values reach the
+    card page as JSON, never as script source; the CDN configuration can only point at an https
+    `tap.company` address; the 3DS page loads only an https address; the card view stays on
+    `tap.company` pages.
+  * It requires TapFontKit-iOS 0.0.13, so the Lato and Tajawal licences (SIL OFL 1.1) ship in the
+    app together with the fonts, and iOS 15 throughout, which fixes Xcode's "Target Integrity"
+    error when archiving.
+  * The payer can no longer copy or cut text out of the card fields; pasting still works. Like on
+    Android, this is on by default: set `disableCopyAndCut: false` on `TapCardViewWidget`, and on
+    `TapCardSDK.preload` if you preload, to allow it. With Card-iOS 1.0.10 from CocoaPods trunk,
+    iOS ignores the setting.
 
 ## 1.0.25 13-12-2026
 

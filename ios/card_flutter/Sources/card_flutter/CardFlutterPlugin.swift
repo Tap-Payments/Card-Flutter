@@ -77,8 +77,8 @@ public class CardFlutterPlugin: NSObject, FlutterPlugin, TapCardViewDelegate,Flu
     //MARK: - Preload
     
     /// Starts loading the card form before the widget is shown.
-    /// `arguments` holds "configuration", "cardNumber" and "cardExpiry"; a card view only
-    /// reuses the preload when all three are equal.
+    /// `arguments` holds "configuration", "cardNumber", "cardExpiry" and "disableCopyAndCut";
+    /// a card view only reuses the preload when all four are equal.
     private func preload(arguments: [String: Any]) {
         dropPreload()
         preloadedArguments = NSDictionary(dictionary: arguments)
@@ -103,6 +103,7 @@ public class CardFlutterPlugin: NSObject, FlutterPlugin, TapCardViewDelegate,Flu
             ])
             offscreenHost = host
         }
+        tapCardView.applyCopyAndCutSetting(from: arguments)
         tapCardView.initTapCardSDK(
             configDict: arguments["configuration"] as? [String: Any] ?? [:],
             delegate: self,

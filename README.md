@@ -18,8 +18,15 @@ Before diving into the development process, it's essential to establish the prer
 
 # Step 1: Requirements[](https://developers.tap.company/docs/card-sdk-flutter#step-1-requirements)
 
-- We support from iOS 13.0+
-- Dart 3.0.0+
+| | Version |
+|---|---|
+| Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
+| Minimum iOS | 15.0 |
+| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344). Swift Package Manager is on by default from 3.44. |
+| Xcode | 15 or later |
+| Tested with | Flutter 3.35.5, 3.38.10, 3.41.9, 3.44.9, 3.47.4 and 3.50.3, each with Swift Package Manager and with CocoaPods, on Xcode 27.1 (simulator builds); run on the iOS 27.0 simulator with Flutter 3.47.4 |
+
+- Dart 3.9.2+ (comes with Flutter 3.35.5)
 - Java version 11
 - A minimum  [Android SDK/API level](https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels) of 24
 - In order to be able to use card scanner functionality, please make sure you added the correct permission key-value in the iOS project info.plist.
@@ -63,8 +70,41 @@ Card-iOS SDK through whichever one your app uses. Flutter picks it for you:
 
   Your app's `ios/Podfile` needs `platform :ios, '15.0'` or higher.
 
+  CocoaPods trunk became read-only in December 2026, so new Card-iOS versions are published to
+  Tap's own spec repo, [Tap-Payments/PodSpecs](https://github.com/Tap-Payments/PodSpecs). Add it at
+  the top of `ios/Podfile` together with trunk (naming any source turns off the default one):
+
+  ```ruby
+  source 'https://github.com/Tap-Payments/PodSpecs.git'
+  source 'https://cdn.cocoapods.org/'
+  ```
+
+  Then run `pod install --repo-update` in `ios`. With these lines CocoaPods installs Card-iOS
+  1.0.11, which also ships the font licences described below and installs beside
+  `checkout_flutter`. Without them it installs 1.0.10, the last version on trunk.
+
 Two example apps show each setup: [`example`](example) uses CocoaPods and
 [`example_spm`](example_spm) uses Swift Package Manager.
+
+### Xcode 27 with Flutter before 3.44
+
+With Xcode 27, Flutter before 3.44 (tested: 3.35.5, 3.38.10 and 3.41.9) stops simulator builds in
+its own `debug_unpack_ios` step, even in an app without plugins:
+
+```
+Binary .../Flutter.framework/Flutter does not contain architectures "arm64 x86_64".
+```
+
+Build the simulator for arm64 only. Add this line to both `ios/Flutter/Debug.xcconfig` and
+`ios/Flutter/Release.xcconfig`:
+
+```
+ARCHS[sdk=iphonesimulator*] = arm64
+```
+
+It changes simulator builds only. `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` is not enough with
+Swift Package Manager, where Flutter runs this step before Xcode applies it. Flutter 3.44 and later
+don't need the line.
 
 ### Bundled fonts and licences
 
@@ -299,8 +339,9 @@ To show the card form instantly when your payment screen opens, preload it from 
 
 ### Copy and cut in the card fields
 
-On Android, the payer can't copy or cut text out of the card fields (card number, expiry, CVV,
-card holder name). Pasting still works. This is on by default from 1.0.25. To allow copying:
+The payer can't copy or cut text out of the card fields (card number, expiry, CVV, card holder
+name). Pasting still works. This is on by default: on Android from 1.0.25, and on iOS with
+Card-iOS 1.0.11. To allow copying:
 
 ```dart
 TapCardViewWidget(
@@ -310,8 +351,12 @@ TapCardViewWidget(
 )
 ```
 
-If you preload the form, pass the same value to `TapCardSDK.preload`. iOS ignores this setting for
-now.
+If you preload the form, pass the same value to `TapCardSDK.preload`.
+
+On iOS the setting needs Card-iOS 1.0.11, which Swift Package Manager always uses. With CocoaPods,
+list Tap's spec repo in your `ios/Podfile` (see [iOS: Swift Package Manager or
+CocoaPods](#ios-swift-package-manager-or-cocoapods)). With Card-iOS 1.0.10 from CocoaPods trunk,
+iOS ignores the setting and the payer can copy and cut.
 
 ## Advanced Integration
 
