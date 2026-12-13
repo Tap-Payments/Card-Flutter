@@ -6,12 +6,16 @@ version '1.0'
 // whatever AGP the app uses (8.x or 9.x). Pinning AGP here previously forced
 // AGP 8.13.2, which is incompatible with Gradle 9.6+ and broke AGP 9 clients.
 
+// Card-Android and the Tap libraries it uses are on JitPack. JitPack is added for Tap's group only,
+// so it can't serve any other library in the app, and Tap's libraries come only from JitPack.
 rootProject.allprojects {
     repositories {
         google()
         mavenCentral()
-        maven { url 'https://jitpack.io' }
-
+        exclusiveContent {
+            forRepository { maven { url 'https://jitpack.io' } }
+            filter { includeGroup 'com.github.Tap-Payments' }
+        }
     }
 }
 
@@ -53,6 +57,4 @@ dependencies {
     implementation('com.github.Tap-Payments:Card-Android:1.0.18') {
       exclude group: 'com.google.firebase', module: 'firebase-iid'
     }
-    implementation 'com.google.firebase:firebase-core:+'
-    implementation 'com.google.firebase:firebase-common:+'
 }
