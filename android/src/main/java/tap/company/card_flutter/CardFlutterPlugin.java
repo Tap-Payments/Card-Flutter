@@ -162,7 +162,6 @@ public class CardFlutterPlugin implements MethodChannel.MethodCallHandler, Flutt
     @Override
     public void onAttachedToEngine(FlutterPluginBinding binding) {
         pluginBinding = binding;
-        System.out.println("View Type ID >>>>>>>");
         pluginBinding.getPlatformViewRegistry()
                 .registerViewFactory("plugin/tap_card_sdk", new TapCardKitFactory());
     }
@@ -268,7 +267,6 @@ public class CardFlutterPlugin implements MethodChannel.MethodCallHandler, Flutt
         @Override
         public void success(final Object result) {
 
-            System.out.println("success coming from delegate : " + result);
 
             handler.post(
                     new Runnable() {
@@ -283,7 +281,6 @@ public class CardFlutterPlugin implements MethodChannel.MethodCallHandler, Flutt
         @Override
         public void error(
                 final String errorCode, final String errorMessage, final Object errorDetails) {
-            System.out.println("error encountered................." + errorCode);
 
             handler.post(
                     () -> methodResult.error(errorCode, errorMessage, errorDetails));
@@ -291,7 +288,6 @@ public class CardFlutterPlugin implements MethodChannel.MethodCallHandler, Flutt
 
         @Override
         public void notImplemented() {
-            System.out.println("Not implemented.................");
             handler.post(
                     () -> methodResult.notImplemented());
         }
@@ -305,14 +301,11 @@ public class CardFlutterPlugin implements MethodChannel.MethodCallHandler, Flutt
     public void onMethodCall(MethodCall call, MethodChannel.Result rawResult) {
         HashMap<String, Object> args = call.arguments();
 
-        System.out.println("args : " + args);
-        System.out.println("onMethodCall..... started >>>>>>> " + call.method);
         if (activity == null) {
             rawResult.error("no_activity", "SDK plugin requires a foreground activity.", null);
             return;
         }
         if (call.method.equals("terminate_session")) {
-            System.out.println("terminate session!");
             //  delegate.terminateSDKSession();
             return;
         }

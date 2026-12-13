@@ -1,5 +1,10 @@
 ## 1.0.25 11-12-2026
 
+* Security (Android): the plugin no longer starts Firebase inside your app with a hard-coded Google
+  API key, and drops the unused `firebase-core` and `firebase-common` dependencies (which used `+`
+  versions). If your app uses Firebase, nothing changes for it: the plugin never needed Firebase.
+* Security (Android): the plugin no longer writes the card configuration (customer name and
+  contact, publishable key), method arguments or results to the device log.
 * Android: the payer can no longer copy or cut text out of the card fields (card number, expiry,
   CVV, card holder name); pasting still works. On by default: set `disableCopyAndCut: false` on
   `TapCardViewWidget`, and on `TapCardSDK.preload` if you preload, to allow it. iOS ignores the
