@@ -11,8 +11,8 @@ Integrating Flutter Card SDK in your application
 - [Step 1: Requirements](#step-1-requirements)
 - [Step 2: Get Your Public Keys](#step-2-get-your-public-keys)
 - [Step 3: Installation](#step-3-installation)
-  - [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344)
-  - [Bundled fonts and licences](#bundled-fonts-and-licences)
+  - [Xcode 27 with Flutter before 3.44](XCODE_27.md)
+  - [Bundled fonts and licences](BUNDLED_FONTS.md)
 - [Step 4: Integrating Card-Flutter](#step-4-integrating-card-flutter)
   - [Copy and cut in the card fields](#copy-and-cut-in-the-card-fields)
 - [Step 5: Tokenize the Card](#step-5-tokenize-the-card)
@@ -37,7 +37,7 @@ Before diving into the development process, it's essential to establish the prer
 | Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
 | Native Android SDK | Card-Android **1.0.20**, from JitPack. |
 | Minimum iOS | 15.0 |
-| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344). Swift Package Manager is on by default from 3.44. |
+| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](XCODE_27.md). Swift Package Manager is on by default from 3.44. |
 | Xcode | 15 or later |
 
 - Dart 3.9.2+ (comes with Flutter 3.35.5)
@@ -107,48 +107,13 @@ Card-iOS SDK through whichever one your app uses. Flutter picks it for you:
 Two example apps show each setup: [`example`](example) uses CocoaPods and
 [`example_spm`](example_spm) uses Swift Package Manager.
 
-### Xcode 27 with Flutter before 3.44
+> [!NOTE]
+> With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](XCODE_27.md).
 
-With Xcode 27, Flutter before 3.44 (tested: 3.35.5, 3.38.10 and 3.41.9) stops simulator builds in
-its own `debug_unpack_ios` step, even in an app without plugins:
+### Fonts
 
-```
-Binary .../Flutter.framework/Flutter does not contain architectures "arm64 x86_64".
-```
-
-Build the simulator for arm64 only. Add this line to both `ios/Flutter/Debug.xcconfig` and
-`ios/Flutter/Release.xcconfig`:
-
-```
-ARCHS[sdk=iphonesimulator*] = arm64
-```
-
-It changes simulator builds only. `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` is not enough with
-Swift Package Manager, where Flutter runs this step before Xcode applies it. Flutter 3.44 and later
-don't need the line.
-
-### Bundled fonts and licences
-
-The native SDKs bundle the Lato, Roboto and Tajawal fonts for a few native labels, such as the
-"Powered by Tap" back label. The card form itself is a web page and does not use them. Their
-licences (SIL Open Font License 1.1 and Apache License 2.0) are in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-On Android you can leave the fonts out of your app; those labels then use the system font. In
-`android/app/build.gradle`:
-
-```groovy
-android {
-    androidResources {
-        // Setting a pattern replaces AGP's default list, so the defaults are repeated after "!*.ttf".
-        ignoreAssetsPattern "!*.ttf:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
-    }
-}
-```
-
-This removes every `.ttf` file under the app's `assets/`, and may also remove your own `.ttf` fonts
-declared in `pubspec.yaml`, so check your APK and your app's text afterwards. A pattern with a wildcard in the
-middle, such as `Lato-*.ttf`, is not supported and removes nothing.
+> [!NOTE]
+> The native SDKs bundle the Lato, Roboto and Tajawal fonts for a few native labels. Their licences, and how to leave the fonts out of an Android app, are in [Bundled fonts and licences](BUNDLED_FONTS.md).
 
 # Step 4: Integrating Card-Flutter[](https://developers.tap.company/docs/card-sdk-flutter#step-4--integrating-card-flutter)
 
