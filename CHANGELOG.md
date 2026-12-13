@@ -5,6 +5,10 @@
   versions). If your app uses Firebase, nothing changes for it: the plugin never needed Firebase.
 * Security (Android): the plugin no longer writes the card configuration (customer name and
   contact, publishable key), method arguments or results to the device log.
+* Security (Android): the plugin adds JitPack to your app for Tap's libraries
+  (`com.github.Tap-Payments`) only, instead of for every library. If another library in your app
+  comes from JitPack and your app relied on the plugin for that, add JitPack to your own
+  `android/build.gradle`.
 * Android: the payer can no longer copy or cut text out of the card fields (card number, expiry,
   CVV, card holder name); pasting still works. On by default: set `disableCopyAndCut: false` on
   `TapCardViewWidget`, and on `TapCardSDK.preload` if you preload, to allow it. iOS ignores the
