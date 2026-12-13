@@ -549,12 +549,6 @@ The Card-Flutter SDK provides a stateful variable, that allows you to instruct i
 2. This variable will be passed to the TapCardViewWidget while initialisation as below.
 3. Whenever you need, change it to true to trigger the tokenization status in the TapcardViewWidget.
 
-> 👍
->
-> Also, once you correctly trigger the interface, you should expect to hear back from the SDK in one of two callbacks, onSuccess or onError.
-
-
-
 # Step 6: Preload the card form (optional)
 
 Preload the card form from an earlier screen, so it is already loaded when the payment screen opens.
