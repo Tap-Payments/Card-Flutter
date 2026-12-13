@@ -21,6 +21,7 @@ Before diving into the development process, it's essential to establish the prer
 | | Version |
 |---|---|
 | Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
+| Native Android SDK | Card-Android **1.0.20**, from JitPack. |
 | Minimum iOS | 15.0 |
 | Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344). Swift Package Manager is on by default from 3.44. |
 | Xcode | 15 or later |
@@ -46,7 +47,7 @@ In the  `pubspec.yaml` of your flutter project, add the following dependency:
 
 dependencies:
 
-```card_flutter: 1.0.25```
+```card_flutter: 1.0.26```
 
 In your library add the following import:
 
@@ -357,6 +358,9 @@ On iOS the setting needs Card-iOS 1.0.11, which Swift Package Manager always use
 list Tap's spec repo in your `ios/Podfile` (see [iOS: Swift Package Manager or
 CocoaPods](#ios-swift-package-manager-or-cocoapods)). With Card-iOS 1.0.10 from CocoaPods trunk,
 iOS ignores the setting and the payer can copy and cut.
+
+On Android the setting is also passed to Card-Android 1.0.20, which blocks copy and cut from the
+start of every page of the card form.
 
 ## Advanced Integration
 
