@@ -1,3 +1,12 @@
+## Unreleased
+
+* Swift Package Manager: update Card-iOS 1.0.10 → 1.0.11, which requires TapFontKit-iOS 0.0.13:
+  the Lato and Tajawal licences (SIL OFL 1.1) now ship in the app together with the fonts. Card-iOS
+  1.0.11 also requires iOS 15 throughout, which fixes Xcode's "Target Integrity" error when
+  archiving.
+* CocoaPods: stays on Card-iOS 1.0.10, the last version on CocoaPods trunk, which became read-only
+  in December 2026. Use Swift Package Manager to get the font licences.
+
 ## 1.0.25 13-12-2026
 
 * Security (Android): the plugin no longer starts Firebase inside your app with a hard-coded Google
