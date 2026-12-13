@@ -64,8 +64,8 @@ class TapCardViewWidget extends StatefulWidget {
   final bool showLoading;
 
   /// Stops the payer from copying or cutting text out of the card fields (card number,
-  /// expiry, CVV, card holder name). Pasting still works. On by default. Android only for
-  /// now; iOS ignores it.
+  /// expiry, CVV, card holder name). Pasting still works. On by default. On iOS it needs
+  /// Card-iOS 1.0.11; with Card-iOS 1.0.10 (CocoaPods trunk) iOS ignores it.
   final bool disableCopyAndCut;
 
   const TapCardViewWidget({
