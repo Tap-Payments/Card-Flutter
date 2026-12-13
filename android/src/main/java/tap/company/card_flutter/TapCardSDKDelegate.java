@@ -84,6 +84,8 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
                     // Convert to a safer configuration format
                     HashMap<String, Object> safeConfiguration = createSafeConfiguration(tapCardConfigurations);
                     TapCardKit kit = CardHost.newKit(activity1);
+                    // Card-Android 1.0.20 blocks copy and cut itself, on by default: pass the widget's choice on.
+                    kit.setDisableCopyAndCut(disableCopyAndCut);
                     CardHost.show(kit);
                     CardDataConfiguration.INSTANCE.initializeSDK(activity1, safeConfiguration, this, kit, cardNumber, cardExpiry);
                 }
@@ -111,11 +113,13 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
             String cardNumber = (String) params.get("cardNumber");
             String cardExpiry = (String) params.get("cardExpiry");
             HashMap<String, Object> safeConfiguration = createSafeConfiguration(tapCardConfigurations);
+            final boolean preloadDisableCopyAndCut = disableCopyAndCut;
             CardHost.runPreloadWhenNoCardShown(() -> {
                 // Hold events until a widget shows this form; drop those of an earlier preload.
                 bufferingEvents = true;
                 bufferedEvents.clear();
                 TapCardKit kit = CardHost.startPreload(activity1, params);
+                kit.setDisableCopyAndCut(preloadDisableCopyAndCut);
                 CardDataConfiguration.INSTANCE.initializeSDK(activity1, safeConfiguration, this, kit, cardNumber, cardExpiry);
             });
             callback.success(null);
