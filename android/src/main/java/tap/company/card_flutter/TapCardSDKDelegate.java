@@ -8,8 +8,6 @@ import android.os.Handler;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.google.firebase.FirebaseApp;
-import com.google.firebase.FirebaseOptions;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -48,6 +46,8 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
      */
     private boolean bufferingEvents = false;
     private final List<HashMap<String, Object>> bufferedEvents = new ArrayList<>();
+    /** The widget's disableCopyAndCut: on unless the app turns it off. */
+    private volatile boolean disableCopyAndCut = true;
 
 
     public TapCardSDKDelegate(Activity _activity) {
@@ -64,19 +64,12 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
         this.activity = activity1;
         try {
 
-            initializeFirebase(activity1.getApplicationContext());
+            disableCopyAndCut = readDisableCopyAndCut(params);
             HashMap<String, Object> tapCardConfigurations = (HashMap<String, Object>) params.get("configuration");
             String cardNumber = (String) params.get("cardNumber");
             String cardExpiry = (String) params.get("cardExpiry");
 
-            // Log the configuration structure for debugging
-            System.out.println("Tap Card Configurations " + tapCardConfigurations);
-            if (tapCardConfigurations != null) {
-                logConfigurationStructure(tapCardConfigurations, "");
-            }
-
             if (generateToken) {
-                System.out.println("Coming here for generate token");
                 CardDataConfiguration.INSTANCE.generateToken(tapCardKit);
             } else {
                 assert tapCardConfigurations != null;
@@ -109,7 +102,7 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
     public void preload(Activity activity1, MethodChannel.Result callback, HashMap<String, Object> params) {
         this.activity = activity1;
         try {
-            initializeFirebase(activity1.getApplicationContext());
+            disableCopyAndCut = readDisableCopyAndCut(params);
             HashMap<String, Object> tapCardConfigurations = (HashMap<String, Object>) params.get("configuration");
             if (tapCardConfigurations == null) {
                 callback.error("invalid_arguments", "preload needs a configuration", null);
@@ -140,6 +133,21 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
         bufferedEvents.clear();
     }
 
+    private static boolean readDisableCopyAndCut(Map<String, Object> params) {
+        Object value = params.get("disableCopyAndCut");
+        return !(value instanceof Boolean) || (Boolean) value;
+    }
+
+    /**
+     * Blocks copy and cut in the card fields when the widget asks for it. Called on every event
+     * the form sends, from load onwards: a field gets focus before any of its text can be
+     * selected, so the fields are covered before the payer can copy from them.
+     */
+    private void guardCopyCut() {
+        if (!disableCopyAndCut) return;
+        handler.post(CardHost::guardCopyCut);
+    }
+
     /** Sends an event to the widget, or keeps it while a preloaded form is not shown yet. */
     private void sendEvent(String key, Object value) {
         handler.post(() -> {
@@ -153,7 +161,6 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
             try {
                 eventSink.success(resultData);
             } catch (Throwable throwable) {
-                System.out.println("Exception sending " + key + ": " + throwable);
             }
         });
     }
@@ -169,41 +176,9 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
                 try {
                     eventSink.success(resultData);
                 } catch (Throwable throwable) {
-                    System.out.println("Exception replaying event: " + throwable);
                 }
             }
         });
-    }
-
-    private void logConfigurationStructure(HashMap<String, Object> config, String prefix) {
-        for (Map.Entry<String, Object> entry : config.entrySet()) {
-            String key = entry.getKey();
-            Object value = entry.getValue();
-            String logPrefix = prefix + key;
-            
-            if (value == null) {
-                System.out.println(logPrefix + ": null");
-            } else {
-                System.out.println(logPrefix + ": " + value.getClass().getSimpleName() + " = " + value);
-                
-                // If it's a nested HashMap, log its structure too
-                if (value instanceof HashMap) {
-                    logConfigurationStructure((HashMap<String, Object>) value, logPrefix + ".");
-                } else if (value instanceof List) {
-                    List<?> list = (List<?>) value;
-                    System.out.println(logPrefix + " (List with " + list.size() + " items)");
-                    for (int i = 0; i < list.size(); i++) {
-                        Object item = list.get(i);
-                        if (item != null) {
-                            System.out.println(logPrefix + "[" + i + "]: " + item.getClass().getSimpleName() + " = " + item);
-                            if (item instanceof HashMap) {
-                                logConfigurationStructure((HashMap<String, Object>) item, logPrefix + "[" + i + "].");
-                            }
-                        }
-                    }
-                }
-            }
-        }
     }
 
     private HashMap<String, Object> createSafeConfiguration(HashMap<String, Object> originalConfig) {
@@ -250,27 +225,9 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
             return safeList;
         } else {
             // For unknown types, convert to string as fallback
-            System.out.println("Unknown type encountered: " + value.getClass().getName() + ", converting to string: " + value.toString());
             return value.toString();
         }
     }
-
-    private void initializeFirebase(android.content.Context context) {
-    try {
-            if (FirebaseApp.getApps(context).isEmpty()) {
-                FirebaseOptions options = new FirebaseOptions.Builder()
-                    .setApiKey("REPLACE_WITH_YOUR_KEY")
-                    .setApplicationId("com.example.tapcardwebsdk")
-                    .setProjectId("your-project-id")
-                    .build();
-                FirebaseApp.initializeApp(context, options);
-                System.out.println("Firebase initialized manually");
-            }
-        } catch (Exception e) {
-            System.err.println("Error initializing Firebase: " + e.getMessage());
-        }
-    }
-
 
     @Override
     public boolean onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
@@ -284,6 +241,7 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onBindIdentification(@NonNull String s) {
+        guardCopyCut();
         sendEvent("onBinIdentification", s);
     }
 
@@ -294,16 +252,19 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onCardFocus() {
+        guardCopyCut();
         sendEvent("onFocus", "On Focus Callback Is Executed");
     }
 
     @Override
     public void onHeightChange(@NonNull String s) {
+        guardCopyCut();
         sendEvent("onHeightChange", s);
     }
 
     @Override
     public void onCardReady() {
+        guardCopyCut();
         sendEvent("onReady", "On Ready Callback Is Executed");
     }
 
@@ -314,16 +275,19 @@ public class TapCardSDKDelegate implements PluginRegistry.ActivityResultListener
 
     @Override
     public void onChangeSaveCard(boolean b) {
+        guardCopyCut();
         sendEvent("onChangeSaveCard", b);
     }
 
     @Override
     public void onValidInput(@NonNull String s) {
+        guardCopyCut();
         // Not forwarded: onInValidInput reports the same state.
     }
 
     @Override
     public void onInValidInput(boolean b) {
+        guardCopyCut();
         sendEvent("onValidInput", !b);
     }
 }
