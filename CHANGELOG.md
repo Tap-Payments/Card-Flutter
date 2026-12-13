@@ -1,3 +1,21 @@
+## 1.0.26 13-12-2026
+
+* Update Card-Android 1.0.18 → 1.0.19, which fixes Card-Android's findings from Tap's 2026
+  security review:
+  * A TLS certificate error on the card page or the 3DS page now always cancels the load and calls
+    `onError`; there is no "Continue" dialog any more. Behind a proxy that intercepts TLS, the card
+    form now fails instead of asking.
+  * Card prefill, the device IP and the 3DS return URL reach the card page as JSON values, not as
+    script source.
+  * The CDN configuration can only point the card page at an https `tap.company` address, and the
+    encryption keys always come from the SDK.
+  * Card data, the card configuration, request URLs and the card page's console messages are no
+    longer written to logcat, and the scanner no longer shows the card number in a toast.
+  * Malformed 3DS data or a non-https 3DS address ends in `onError` instead of a crash.
+  * The card view stays on `tap.company` pages, and file and content access are off in its web
+    views.
+* iOS: no change, still Card-iOS 1.0.10.
+
 ## 1.0.25 13-12-2026
 
 * Security (Android): the plugin no longer starts Firebase inside your app with a hard-coded Google
