@@ -1,4 +1,4 @@
-## 1.0.25 11-12-2026
+## 1.0.25 13-12-2026
 
 * Security (Android): the plugin no longer starts Firebase inside your app with a hard-coded Google
   API key, and drops the unused `firebase-core` and `firebase-common` dependencies (which used `+`
