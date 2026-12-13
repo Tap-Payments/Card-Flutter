@@ -78,11 +78,12 @@ class FLNativeView: NSObject, FlutterPlatformView {
             tapCardView.trailingAnchor.constraint(equalTo: _view.trailingAnchor, constant: 0),
             tapCardView.centerYAnchor.constraint(equalTo: _view.centerYAnchor)
         ])
-        // _args holds "configuration", "cardNumber" and "cardExpiry", like the preload call.
+        // _args holds "configuration", "cardNumber", "cardExpiry" and "disableCopyAndCut", like the preload call.
         if cardPlugin.claimPreload(arguments: _args) {
             // Loaded (or loading) already by TapCardSDK.preload: moving it here is all it takes.
             cardPlugin.removeOffscreenHost()
         } else {
+            tapCardView.applyCopyAndCutSetting(from: _args)
             tapCardView.initTapCardSDK(
                 configDict: _args?["configuration"] as? [String: Any] ?? [:],
                 delegate: cardPlugin,

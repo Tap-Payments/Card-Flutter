@@ -339,8 +339,9 @@ To show the card form instantly when your payment screen opens, preload it from 
 
 ### Copy and cut in the card fields
 
-On Android, the payer can't copy or cut text out of the card fields (card number, expiry, CVV,
-card holder name). Pasting still works. This is on by default from 1.0.25. To allow copying:
+The payer can't copy or cut text out of the card fields (card number, expiry, CVV, card holder
+name). Pasting still works. This is on by default: on Android from 1.0.25, and on iOS with
+Card-iOS 1.0.11. To allow copying:
 
 ```dart
 TapCardViewWidget(
@@ -350,8 +351,12 @@ TapCardViewWidget(
 )
 ```
 
-If you preload the form, pass the same value to `TapCardSDK.preload`. iOS ignores this setting for
-now.
+If you preload the form, pass the same value to `TapCardSDK.preload`.
+
+On iOS the setting needs Card-iOS 1.0.11, which Swift Package Manager always uses. With CocoaPods,
+list Tap's spec repo in your `ios/Podfile` (see [iOS: Swift Package Manager or
+CocoaPods](#ios-swift-package-manager-or-cocoapods)). With Card-iOS 1.0.10 from CocoaPods trunk,
+iOS ignores the setting and the payer can copy and cut.
 
 ## Advanced Integration
 

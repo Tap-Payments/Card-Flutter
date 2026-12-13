@@ -8,6 +8,11 @@
 * CocoaPods: Card-iOS 1.0.11 when the app's `ios/Podfile` lists Tap's spec repo
   (https://github.com/Tap-Payments/PodSpecs), otherwise 1.0.10, the last version on CocoaPods
   trunk, which became read-only in December 2026. The font licences come with 1.0.11.
+* iOS: the payer can no longer copy or cut text out of the card fields (card number, expiry, CVV,
+  card holder name); pasting still works. Like on Android, this is on by default: set
+  `disableCopyAndCut: false` on `TapCardViewWidget`, and on `TapCardSDK.preload` if you preload,
+  to allow it. Needs Card-iOS 1.0.11: with Card-iOS 1.0.10 from CocoaPods trunk, iOS still
+  ignores the setting.
 
 ## 1.0.25 13-12-2026
 
