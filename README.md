@@ -6,6 +6,20 @@
 
 Integrating Flutter Card SDK in your application
 
+- [Introduction](#introduction)
+- [Sample Demo](#sample-demo)
+- [Step 1: Requirements](#step-1-requirements)
+- [Step 2: Get Your Public Keys](#step-2-get-your-public-keys)
+- [Step 3: Installation](#step-3-installation)
+  - [Xcode 27 with Flutter before 3.44](XCODE_27.md)
+  - [Bundled fonts and licences](BUNDLED_FONTS.md)
+- [Step 4: Integrating Card-Flutter](#step-4-integrating-card-flutter)
+  - [Copy and cut in the card fields](#copy-and-cut-in-the-card-fields)
+- [Step 5: Tokenize the Card](#step-5-tokenize-the-card)
+- [Step 6: Preload the card form (optional)](#step-6-preload-the-card-form-optional)
+- [Parameters Reference](#parameters-reference)
+- [Expected Callbacks Responses](#expected-callbacks-responses)
+
 # Introduction[](https://developers.tap.company/docs/card-sdk-flutter#introduction)
 
 Before diving into the development process, it's essential to establish the prerequisites and criteria necessary for a successful build. In this step, we'll outline the specific iOS/Android requirements, including the minimum SDK version and other important details you need to consider. Let's ensure your project is set up for success from the very beginning.
@@ -23,20 +37,25 @@ Before diving into the development process, it's essential to establish the prer
 | Native iOS SDK | Card-iOS **1.0.11** with Swift Package Manager, or with CocoaPods and Tap's spec repo (see below). **1.0.10** with CocoaPods trunk only. |
 | Native Android SDK | Card-Android **1.0.20**, from JitPack. |
 | Minimum iOS | 15.0 |
-| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](#xcode-27-with-flutter-before-344). Swift Package Manager is on by default from 3.44. |
+| Flutter | 3.35.5 or later, with Swift Package Manager or CocoaPods. With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](XCODE_27.md). Swift Package Manager is on by default from 3.44. |
 | Xcode | 15 or later |
-| Tested with | Flutter 3.35.5, 3.38.10, 3.41.9, 3.44.9, 3.47.4 and 3.50.3, each with Swift Package Manager and with CocoaPods, on Xcode 27.1 (simulator builds); run on the iOS 27.0 simulator with Flutter 3.47.4 |
 
 - Dart 3.9.2+ (comes with Flutter 3.35.5)
 - Java version 11
 - A minimum  [Android SDK/API level](https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels) of 24
 - In order to be able to use card scanner functionality, please make sure you added the correct permission key-value in the iOS project info.plist.
 
-``` <key>NSCameraUsageDescription</key> <string>Card SDK needs it for scanner functionality</string> ```
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Card SDK needs it for scanner functionality</string>
+```
 
 - in order to accept online payments on your application, you will need to add at least the Internet permission in the manifest file.
 
-``` <uses-permission android:name="android.permission.INTERNET" /> //get internet access to complete online payments ```
+```xml
+<!-- Internet access, to complete online payments -->
+<uses-permission android:name="android.permission.INTERNET" />
+```
 
 # Step 2: Get Your Public Keys[](https://developers.tap.company/docs/card-sdk-flutter#step-2-get-your-public-keys)
 
@@ -45,9 +64,10 @@ While you can certainly use the sandbox keys available within our sample app whi
 # Step 3: Installation[](https://developers.tap.company/docs/card-sdk-flutter#step-3-installation)
 In the  `pubspec.yaml` of your flutter project, add the following dependency:
 
+```yaml
 dependencies:
-
-```card_flutter: 1.0.26```
+  card_flutter: 1.0.26
+```
 
 In your library add the following import:
 
@@ -87,48 +107,13 @@ Card-iOS SDK through whichever one your app uses. Flutter picks it for you:
 Two example apps show each setup: [`example`](example) uses CocoaPods and
 [`example_spm`](example_spm) uses Swift Package Manager.
 
-### Xcode 27 with Flutter before 3.44
+> [!NOTE]
+> With Xcode 27, Flutter before 3.44 needs one setting for simulator builds: see [Xcode 27 with Flutter before 3.44](XCODE_27.md).
 
-With Xcode 27, Flutter before 3.44 (tested: 3.35.5, 3.38.10 and 3.41.9) stops simulator builds in
-its own `debug_unpack_ios` step, even in an app without plugins:
+### Fonts
 
-```
-Binary .../Flutter.framework/Flutter does not contain architectures "arm64 x86_64".
-```
-
-Build the simulator for arm64 only. Add this line to both `ios/Flutter/Debug.xcconfig` and
-`ios/Flutter/Release.xcconfig`:
-
-```
-ARCHS[sdk=iphonesimulator*] = arm64
-```
-
-It changes simulator builds only. `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` is not enough with
-Swift Package Manager, where Flutter runs this step before Xcode applies it. Flutter 3.44 and later
-don't need the line.
-
-### Bundled fonts and licences
-
-The native SDKs bundle the Lato, Roboto and Tajawal fonts for a few native labels, such as the
-"Powered by Tap" back label. The card form itself is a web page and does not use them. Their
-licences (SIL Open Font License 1.1 and Apache License 2.0) are in
-[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-
-On Android you can leave the fonts out of your app; those labels then use the system font. In
-`android/app/build.gradle`:
-
-```groovy
-android {
-    androidResources {
-        // Setting a pattern replaces AGP's default list, so the defaults are repeated after "!*.ttf".
-        ignoreAssetsPattern "!*.ttf:!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~"
-    }
-}
-```
-
-This removes every `.ttf` file under the app's `assets/`, and may also remove your own `.ttf` fonts
-declared in `pubspec.yaml`, so check your APK and your app's text afterwards. A pattern with a wildcard in the
-middle, such as `Lato-*.ttf`, is not supported and removes nothing.
+> [!NOTE]
+> The native SDKs bundle the Lato, Roboto and Tajawal fonts for a few native labels. Their licences, and how to leave the fonts out of an Android app, are in [Bundled fonts and licences](BUNDLED_FONTS.md).
 
 # Step 4: Integrating Card-Flutter[](https://developers.tap.company/docs/card-sdk-flutter#step-4--integrating-card-flutter)
 
@@ -161,8 +146,13 @@ Here, you'll discover a comprehensive table featuring the parameters applicable 
 ### Parameters[](https://developers.tap.company/docs/card-sdk-flutter#parameters)
 Each parameter is linked to the  [reference](https://developers.tap.company/docs/card-sdk-flutter#reference) section, which provides a more in depth explanation of it.
 
-|Parameter|Description | Required | Type| Sample      
-|--|--|--| --|--| | operator| Key obtained after registering your package name, also known as Public key. | True  | Map| `{"operator": {"publicKey": "REPLACE_WITH_YOUR_KEY"}` | | scope| Defines the intention of using Card-Flutter. | True  | String| ` String scope = "Token"`| | purpose| Defines the intention of using the generated Token. | True  | String| `String purpose = "Charge"` | | order| Order details linked to the token. | True  | `Map`| `order = {"id":"", "amount":1, "currency":"SAR", "description": "Authentication description", "reference":""}` | | customer|Customer details for tokenization process. | True  | `Map`| ` customer = {"id":"", "name":[{"lang":"en","first":"TAP","middle":"","last":"PAYMENTS"}], "nameOnCard":"TAP PAYMENTS", "editble":true, "contact":{"email":"tap@tap.company", "phone":{"countryCode":"+965","number":"88888888"}}}` |
+|Parameter|Description | Required | Type| Sample |
+|--|--|--|--|--|
+| operator| Key obtained after registering your package name, also known as Public key. | True  | Map| `{"operator": {"publicKey": "REPLACE_WITH_YOUR_KEY"}` |
+| scope| Defines the intention of using Card-Flutter. | True  | String| `String scope = "Token"` |
+| purpose| Defines the intention of using the generated Token. | True  | String| `String purpose = "Charge"` |
+| order| Order details linked to the token. | True  | `Map`| `order = {"id":"", "amount":1, "currency":"SAR", "description": "Authentication description", "reference":""}` |
+| customer|Customer details for tokenization process. | True  | `Map`| ` customer = {"id":"", "name":[{"lang":"en","first":"TAP","middle":"","last":"PAYMENTS"}], "nameOnCard":"TAP PAYMENTS", "editble":true, "contact":{"email":"tap@tap.company", "phone":{"countryCode":"+965","number":"88888888"}}}` |
 
 ### Configuring the Card-Flutter SDK[](https://developers.tap.company/docs/card-sdk-flutter#configuring-the-card-flutter-sdk)
 
@@ -369,10 +359,12 @@ start of every page of the card form.
 The advanced configuration for the Card-Flutter integration not only has all the features available in the simple integration but also introduces new capabilities, providing merchants with maximum flexibility. You can find a code below, where you'll discover comprehensive guidance on implementing the advanced flow as well as a complete description of each parameter.
 
 ### Parameters[](https://developers.tap.company/docs/card-sdk-flutter#parameters-1)
-Each parameter is linked to the  [reference](https://developers.tap.company/docs/flutter-card-sdk#reference) section, which provides a more in depth explanation of it.      
+Each parameter is linked to the  [reference](https://developers.tap.company/docs/flutter-card-sdk#reference) section, which provides a more in depth explanation of it.
+
 |Configuration|Description | Required | Type| Sample      
 |--|--|--| --|--|      
-| operator| Key obtained after registering your bundle id. | True  | Map| `{"operator": {"publicKey": "REPLACE_WITH_YOUR_KEY"}` | scope| Defines the intention of using `Card-Flutter`. | True  | String| `String scope = "Token"`|      
+| operator| Key obtained after registering your bundle id. | True  | Map| `{"operator": {"publicKey": "REPLACE_WITH_YOUR_KEY"}` |
+| scope| Defines the intention of using `Card-Flutter`. | True  | String| `String scope = "Token"`|      
 | purpose|Defines the intention of using the generated Token. | True  | String| `String purpose = "Charge"` |      
 | order| Order details linked to the token. | True  | `Map`| `"order" = : {"description": "Authentication description","currency": "KWD","amount": 1,"id": "","reference": "","metadata": {}}` |          
 | merchant| Merchant id obtained after registering your bundle id. | True  | `Map`| `merchant = {"id":""}` |      
@@ -521,12 +513,6 @@ The Card-Flutter SDK provides a stateful variable, that allows you to instruct i
 1. Declare a boolean variable in your stateful widget
 2. This variable will be passed to the TapCardViewWidget while initialisation as below.
 3. Whenever you need, change it to true to trigger the tokenization status in the TapcardViewWidget.
-
-> 👍
->
-> Also, once you correctly trigger the interface, you should expect to hear back from the SDK in one of two callbacks, onSuccess or onError.
-
-
 
 # Step 6: Preload the card form (optional)
 
@@ -702,7 +688,10 @@ Below you will find more details about each parameter shared in the above tables
 3. Fields:
     -   **id**        
         _Definition:_ Generated once your account with Tap is created, which is unique for every merchant.
-4. _Example:_  ```dart    merchant = {"id":""} ```
+4. _Example:_
+    ```dart
+    merchant = {"id":""}
+    ```
 
 ## customer [](https://developers.tap.company/docs/card-sdk-flutter#customer)
 
@@ -911,7 +900,11 @@ Below you will find more details about each parameter shared in the above tables
     -   **url**        
         _Definition:_ The webhook server's URL that you want to receive notifications on.        
         _Example:_    
-        ``` post = {"url":""} ``` # Expected Callbacks Responses[](https://developers.tap.company/docs/card-sdk-flutter#expected-callbacks-responses)
+        ```dart
+        post = {"url":""}
+        ```
+
+# Expected Callbacks Responses[](https://developers.tap.company/docs/card-sdk-flutter#expected-callbacks-responses)
 ## onBinIdentification
  ```json
   { "bin": "557607", "bank": "COMMERCIAL INTERNATIONAL BANK (EGYPT) S.A.E.", "card_brand": "MASTERCARD", "card_type": "DEBIT", "card_category": "PLATINUM", "card_scheme": "MASTERCARD", "country": "EG", "address_required": false, "api_version": "V2", "issuer_id": "bnk_TS02A1320232208a5O41810531", "brand": "MASTERCARD"}   
